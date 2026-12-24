@@ -1,5 +1,5 @@
 (function() {
-  const styles = \`
+  const styles = `
     :host {
       --accent: #8b5cf6; --ink: #211a35; --muted: #706981;
       position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
@@ -81,7 +81,7 @@
     .footer { text-align: center; background: white; font-size: 10px; color: #847a92; padding: 4px 0 9px }
     @media(max-width:480px){.launcher{right:16px;bottom:16px;width:60px;height:60px}.panel{right:12px;bottom:88px;width:calc(100vw - 24px);max-width:none;height:min(620px,calc(100dvh - 108px))}.welcome{padding:18px 16px 12px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-  \`;
+  `;
 
   let host, root, config, messages = [], busy = false, opened = false;
   const defaults = {
@@ -90,7 +90,7 @@
     suggestions: ['What can you help me with?', 'Tell me about your services', 'How do I get started?'],
     logo: null, logoInitial: null, webhookUrl: '', sessionId: null
   };
-  const orb = \`<span class="orb-art" aria-hidden="true"><span class="orb-core"></span></span>\`;
+  const orb = `<span class="orb-art" aria-hidden="true"><span class="orb-core"></span></span>`;
   const icon = (name) => {
     const paths = {
       close: '<path d="m6 6 12 12M18 6 6 18"/>',
@@ -98,7 +98,7 @@
       chat: '<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.7-3.5A7.5 7.5 0 1 1 20 11.5Z"/>',
       reset: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/>'
     };
-    return \`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">\${paths[name]}</svg>\`;
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
   };
 
   function init(opts = {}) {
@@ -113,39 +113,39 @@
     root = host.attachShadow({ mode: 'open' });
     const color = /^[0-9a-f]{6}$/i.test(String(config.primaryColor).replace(/^#/, '')) ? String(config.primaryColor).replace(/^#/, '') : '8B5CF6';
     host.style.setProperty('--accent', '#' + color);
-    root.innerHTML = \`<style>\${styles}</style>
-      <button class="launcher" aria-label="Open chat" aria-expanded="false">\${orb}<span class="launcher-icon">\${icon('close')}</span></button>
+    root.innerHTML = `<style>${styles}</style>
+      <button class="launcher" aria-label="Open chat" aria-expanded="false">${orb}<span class="launcher-icon">${icon('close')}</span></button>
       <section class="panel" aria-label="Assistant chat" hidden>
         <header class="header"><div class="identity"><div class="logo-area"></div><div><strong class="name"></strong><div class="status"><i></i> Online</div></div></div>
-        <div class="actions"><button class="reset" aria-label="New conversation" title="New conversation">\${icon('reset')}</button><button class="close" aria-label="Close chat">\${icon('close')} </button></div></header>
+        <div class="actions"><button class="reset" aria-label="New conversation" title="New conversation">${icon('reset')}</button><button class="close" aria-label="Close chat">${icon('close')} </button></div></header>
         <div class="body"><div class="welcome"><div class="logo-area-welcome"></div><div class="eyebrow">YOUR AI ASSISTANT</div><h2 class="greeting"></h2><p class="welcome-text"></p><div class="suggestions"></div></div>
         <div class="messages" role="log" aria-live="polite" hidden></div><div class="typing" hidden>Thinking<span>…</span></div></div>
-        <form class="composer"><textarea rows="1" placeholder="Ask a question…" aria-label="Your message"></textarea><button class="send" type="submit" aria-label="Send message">\${icon('send')}</button></form>
+        <form class="composer"><textarea rows="1" placeholder="Ask a question…" aria-label="Your message"></textarea><button class="send" type="submit" aria-label="Send message">${icon('send')}</button></form>
         <div class="footer">Powered by <b>Aura</b></div>
-      </section>\`;
+      </section>`;
     const q = s => root.querySelector(s);
     q('.name').textContent = config.assistantName;
     q('.status').append(document.createTextNode(' · ' + config.businessName));
-    q('.greeting').textContent = \`Hello, I'm \${config.assistantName}\`;
+    q('.greeting').textContent = `Hello, I'm ${config.assistantName}`;
     q('.welcome-text').textContent = config.welcomeMessage;
     q('.footer b').textContent = config.assistantName;
     q('.launcher').onclick = toggle; q('.close').onclick = close;
     q('.reset').onclick = () => { if (busy) return; resetSession(); };
     q('.composer').onsubmit = e => { e.preventDefault(); send(q('textarea').value); };
     q('textarea').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(q('textarea').value); } });
-    
+
     const logoArea = q('.logo-area'), logoAreaWelcome = q('.logo-area-welcome');
     const renderLogo = (container) => {
       if (config.logo) {
         const img = document.createElement('img');
         img.src = config.logo;
-        img.onerror = () => { if (config.logoInitial) container.innerHTML = \`<div class="initial-logo">\${config.logoInitial}</div>\`; else container.innerHTML = orb; };
+        img.onerror = () => { if (config.logoInitial) container.innerHTML = `<div class="initial-logo">${config.logoInitial}</div>`; else container.innerHTML = orb; };
         container.append(img);
-      } else if (config.logoInitial) { container.innerHTML = \`<div class="initial-logo">\${config.logoInitial}</div>\`; }
+      } else if (config.logoInitial) { container.innerHTML = `<div class="initial-logo">${config.logoInitial}</div>`; }
       else { container.innerHTML = orb; }
     };
     renderLogo(logoArea); renderLogo(logoAreaWelcome);
-    
+
     q('.suggestions').replaceChildren();
     for (const text of Array.isArray(config.suggestions) ? config.suggestions : []) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'suggestion'; b.textContent = text; b.onclick = () => send(text);
@@ -184,7 +184,7 @@
     try {
       if (currentConfig.webhookUrl) {
         const res = await fetch(currentConfig.webhookUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text, sessionId: currentConfig.sessionId }) });
-        if (!res.ok) throw new Error(\`HTTP \${res.status}\`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         reply = data.reply || data.output || (Array.isArray(data) && data[0]?.output) || 'Unexpected response format.';
       } else { await new Promise(resolve => setTimeout(resolve, 650)); reply = 'Webhook URL not configured.'; }
