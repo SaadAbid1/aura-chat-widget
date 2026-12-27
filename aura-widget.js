@@ -2,6 +2,13 @@
   const styles = `
     :host {
       --accent: #8b5cf6; --ink: #211a35; --muted: #706981;
+      --panel-border-color: #e9e1f6;
+      --panel-border-width: 1px;
+      --panel-radius: 24px;
+      --panel-shadow: 0 24px 70px rgba(36, 16, 70, 0.22), 0 4px 16px rgba(36, 16, 70, 0.18);
+      --launcher-border-color: transparent;
+      --launcher-shadow: 0 8px 24px #6d28d950;
+      --bubble-user-text-color: white;
       position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
       font-family: Inter, "Segoe UI", Arial, sans-serif; color: var(--ink);
       color-scheme: light; line-height: 1.5; font-size: 14px;
@@ -14,12 +21,13 @@
     button svg { width: 21px; height: 21px; display: block }
     .launcher, .panel { pointer-events: auto }
     .launcher {
-      position: absolute; right: 24px; bottom: 24px; width: 72px; height: 72px; border: 0; border-radius: 50%;
+      position: absolute; right: 24px; bottom: 24px; width: 72px; height: 72px; border: 1px solid var(--launcher-border-color); border-radius: 50%;
       background: transparent; padding: 0; display: grid; place-items: center;
       transition: transform .22s ease; isolation: isolate;
+      box-shadow: var(--launcher-shadow);
     }
     .launcher:hover { transform: scale(1.07) }
-    .launcher-icon { display: none; color: white; position: absolute; inset: 0; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--launcher-color), var(--launcher-gradient-color)); border-radius: 50%; box-shadow: 0 8px 24px rgba(109, 40, 217, 0.3) }
+    .launcher-icon { display: none; color: white; position: absolute; inset: 0; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--launcher-color), var(--launcher-gradient-color)); border-radius: 50%; }
     :host([data-open]) .launcher-icon { display: flex }
     .orb-art { display: block; position: relative; width: 100%; height: 100%; border-radius: 50%; isolation: isolate;
       background: radial-gradient(circle at 29% 22%, #f5d9ff 0%, transparent 24%),
@@ -32,9 +40,9 @@
     @keyframes flow { to { transform: rotate(360deg) } }
     .panel { position: absolute; right: 24px; bottom: 110px; width: 390px; max-width: calc(100vw - 32px);
       height: min(620px, calc(100dvh - 140px)); display: flex; flex-direction: column; overflow: hidden;
-      border-radius: 24px; background: var(--background-color);
-      border: 1px solid var(--border-color);
-      box-shadow: 0 24px 70px rgba(36, 16, 70, 0.22), 0 4px 16px rgba(36, 16, 70, 0.18);
+      border-radius: var(--panel-radius); background: var(--background-color);
+      border: var(--panel-border-width) solid var(--panel-border-color);
+      box-shadow: var(--panel-shadow);
       animation: appear 0.22s ease-out;
     }
     @keyframes appear { from { opacity: 0; transform: translateY(10px) scale(0.98) } to { opacity: 1; transform: none } }
@@ -45,6 +53,7 @@
     .identity { gap: 10px }
     .logo-area { width: 42px; height: 42px; flex: 0 0 auto; border-radius: 50%; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--secondary-background-color); }
     .initial-logo { font-size: 19px; line-height: 1; width: 100%; height: 100%; border-radius: 50%; background: var(--launcher-color); color: white; display: flex; align-items: center; justify-content: center; font-weight: 500; text-align: center; }
+    .initial-logo svg { width: 28px; height: 28px; }
     .name { font-size: 17px; line-height: 1.25; display: block; overflow-wrap: anywhere; color: var(--high-contrast-text-color); }
     .status { font-size: 12px; color: rgba(230, 217, 247, 0.99); display: flex; align-items: center; gap: 6px }
     .status i { width: 7px; height: 7px; border-radius: 50%; background: #5ee5a5; box-shadow: 0 0 7px #5ee5a5; }
@@ -52,8 +61,11 @@
     .actions button:hover { background: rgba(255, 255, 255, 0.3) }
     .body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--background-gradient), var(--background-color); }
     .welcome { padding: 25px 22px 18px; text-align: center; background: var(--welcome-background-color); }
-    .eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.17em; color: var(--secondary-text-color); }
-    h2 { font-size: 26px; line-height: 1.2; letter-spacing: -0.035em; margin: 6px 0 8px; color: var(--high-contrast-text-color); }
+    .eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.17em; color: var(--secondary-text-color); margin-bottom: 8px; }
+    h2 { font-size: 26px; line-height: 1.2; letter-spacing: -0.035em; margin: 0 0 12px; color: var(--high-contrast-text-color); }
+    /* Remove the horizontal line above "YOUR AI ASSISTANT" */
+    .eyebrow { margin-bottom: 8px; }
+    h2 { margin: 0 0 12px; }
     .welcome-text { margin: 0 auto 20px; color: var(--text-color); font-size: 14px; max-width: 290px }
     .suggestions { display: grid; gap: 8px; text-align: left }
     .suggestion { border: 1px solid var(--border-color); background: rgba(255, 255, 255, 0.843); color: var(--text-color); border-radius: 13px; padding: 11px 13px; text-align: left;
@@ -66,14 +78,15 @@
     .message.user { align-self: flex-end }
     .message-label { font-size: 11px; color: var(--muted-text-color); margin: 0 4px 4px; }
     .user .message-label { text-align: right }
-    .bubble { background: white; border: 1px solid var(--border-color); border-radius: 15px 15px 15px 4px; padding: 10px 13px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bubble-background-color); }
-    .user .bubble { background: var(--accent); color: white; border: 0; border-radius: 15px 15px 4px 15px; background: var(--bubble-user-background-color); }
+    .bubble { background: var(--bubble-background-color); border: 1px solid var(--border-color); border-radius: 15px 15px 15px 4px; padding: 10px 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .user .bubble { background: var(--bubble-user-background-color); color: var(--bubble-user-text-color); border: 0; border-radius: 15px 15px 4px 15px; }
     .typing { padding: 0 20px 12px; color: var(--muted-text-color); font-size: 12px }
-    .composer { display: flex; gap: 9px; align-items: flex-end; padding: 12px 16px 5px; background: white; border-top: 1px solid var(--border-color); background: var(--input-background-color); }
-    textarea { resize: none; flex: 1; min-width: 0; min-height: 44px; max-height: 100px; border: 1px solid var(--border-color); border-radius: 13px; padding: 11px 12px; background: rgba(250, 248, 253, 0.96); color: var(--text-color); background: var(--input-background-color); }
-    .send { width: 44px; height: 44px; border: 0; border-radius: 13px; background: var(--accent); color: white; display: grid; place-items: center }
+    .composer { display: flex; gap: 9px; align-items: center; padding: 8px 12px; background: var(--input-background-color); border-top: 1px solid var(--border-color); }
+    textarea { resize: none; flex: 1; min-width: 0; min-height: 40px; border: 1px solid var(--border-color); border-radius: 20px; padding: 10px 14px; background: var(--input-background-color); color: var(--text-color); }
+    textarea:focus { border-color: var(--accent); outline: none; }
+    .send { width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--accent); color: white; display: grid; place-items: center }
     .send:disabled, .reset:disabled { opacity: 0.5; cursor: wait }
-    .footer { text-align: center; background: white; font-size: 10px; color: var(--muted-text-color); padding: 4px 0 9px; background: var(--background-color); border-top: 1px solid var(--border-color); }
+    .footer { text-align: center; font-size: 10px; color: var(--muted-text-color); padding: 8px 0; background: var(--background-color); }
     @media (max-width: 480px) { .launcher { right: 16px; bottom: 16px; width: 60px; height: 60px; } .panel { right: 12px; bottom: 88px; width: calc(100vw - 24px); max-width: none; height: min(620px, calc(100dvh - 108px)); } .welcome { padding: 18px 16px 12px; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   `;
@@ -93,13 +106,22 @@
     borderColor: '#CBD5E1',
     welcomeTextColor: '#7550a2',
     messageUserBg: '#8B5CF6',
+    messageUserTextColor: '#ffffff',
     messageSystemBg: '#ffffff',
     inputBg: '#faf8fd',
     logo: null,
+    avatarStyle: 'black',
     webhookUrl: '',
-    sessionId: null
+    sessionId: null,
+    panelBorderColor: '#e9e1f6',
+    panelBorderWidth: '1px',
+    panelRadius: '24px',
+    panelShadow: '0 24px 70px rgba(36, 16, 70, 0.22), 0 4px 16px rgba(36, 16, 70, 0.18)',
+    launcherBorderColor: 'transparent',
+    launcherShadow: '0 8px 24px rgba(109, 40, 217, 0.3)'
   };
   const orb = `<span class="orb-art" aria-hidden="true"><span class="orb-core"></span></span>`;
+  const silhouette = (color) => `<svg viewBox="0 0 24 24" fill="${color}" width="24" height="24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>`;
   const icon = (name) => {
     const paths = {
       close: '<path d="m6 6 12 12M18 6 6 18"/>',
@@ -122,7 +144,7 @@
     host = document.createElement('aura-widget');
     document.body.append(host);
     root = host.attachShadow({ mode: 'open' });
-    const color = /^[0-9a-f]{6}$/i.test(String(config.primaryColor).replace(/^#/, '')) ? String(config.primaryColor).replace(/^#/, '') : defaults.primaryColor;
+    const color = /^[0-9a-f]{6}$/i.test(String(config.primaryColor).replace(/^#/, '')) ? String(config.primaryColor).replace(/^#/, '') : defaults.primaryColor.replace('#', '');
     host.style.setProperty('--accent', '#' + color);
     // Apply all CSS variables with fallbacks
     Object.entries(config).forEach(([key, value]) => {
@@ -135,8 +157,15 @@
       if (key === 'secondaryTextColor') host.style.setProperty('--secondary-text-color', value ?? defaults.secondaryTextColor);
       if (key === 'borderColor') host.style.setProperty('--border-color', value ?? defaults.borderColor);
       if (key === 'messageUserBg') host.style.setProperty('--bubble-user-background-color', value ?? defaults.messageUserBg);
+      if (key === 'messageUserTextColor') host.style.setProperty('--bubble-user-text-color', value ?? defaults.messageUserTextColor);
       if (key === 'messageSystemBg') host.style.setProperty('--bubble-background-color', value ?? defaults.messageSystemBg);
       if (key === 'inputBg') host.style.setProperty('--input-background-color', value ?? defaults.inputBg);
+      if (key === 'panelBorderColor') host.style.setProperty('--panel-border-color', value ?? defaults.panelBorderColor);
+      if (key === 'panelBorderWidth') host.style.setProperty('--panel-border-width', typeof value === 'number' ? value + 'px' : value);
+      if (key === 'panelRadius') host.style.setProperty('--panel-radius', typeof value === 'number' ? value + 'px' : value);
+      if (key === 'panelShadow') host.style.setProperty('--panel-shadow', value ?? defaults.panelShadow);
+      if (key === 'launcherBorderColor') host.style.setProperty('--launcher-border-color', value ?? defaults.launcherBorderColor);
+      if (key === 'launcherShadow') host.style.setProperty('--launcher-shadow', value ?? defaults.launcherShadow);
     });
     host.style.setProperty('--accent-accessible', '#a78bfa');
     root.innerHTML = `<style>${styles}</style>
@@ -144,7 +173,7 @@
       <section class="panel" aria-label="Assistant chat" hidden>
         <header class="header"><div class="identity"><div class="logo-area"></div><div><strong class="name"></strong><div class="status"><i></i> Online</div></div></div>
         <div class="actions"><button class="reset" aria-label="New conversation" title="New conversation">${icon('reset')}</button><button class="close" aria-label="Close chat">${icon('close')}</button></div></header>
-        <div class="body"><div class="welcome"><div class="hero-orb">${orb}</div><div class="eyebrow">YOUR AI ASSISTANT</div><h2 class="greeting"></h2><p class="welcome-text"></p><div class="suggestions"></div></div>
+        <div class="body"><div class="welcome"><div class="logo-area-welcome"></div><div class="eyebrow">YOUR AI ASSISTANT</div><h2 class="greeting"></h2><p class="welcome-text"></p><div class="suggestions"></div></div>
         <div class="messages" role="log" aria-live="polite" hidden></div><div class="typing" hidden>Thinking<span>…</span></div></div>
         <form class="composer"><textarea rows="1" placeholder="Ask a question…" aria-label="Your message"></textarea><button class="send" type="submit" aria-label="Send message">${icon('send')}</button></form>
         <div class="footer">Powered by <b>Aura</b></div>
@@ -159,6 +188,21 @@
     q('.reset').onclick = () => { if (busy) return; resetSession(); };
     q('.composer').onsubmit = e => { e.preventDefault(); send(q('textarea').value); };
     q('textarea').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(q('textarea').value); } });
+
+    const logoArea = q('.logo-area'), logoAreaWelcome = q('.logo-area-welcome');
+    const avatarColor = config.avatarStyle === 'white' ? '#FFFFFF' : '#1E293B';
+    const renderLogo = (container) => {
+      if (config.logo) {
+        const img = document.createElement('img');
+        img.src = config.logo;
+        img.style.width = '100%'; img.style.height = '100%'; img.style.objectFit = 'cover';
+        img.onerror = () => { if (config.logoInitial) container.innerHTML = `<div class="initial-logo">${config.logoInitial}</div>`; else container.innerHTML = silhouette(avatarColor); };
+        container.append(img);
+      } else if (config.logoInitial) { container.innerHTML = `<div class="initial-logo">${config.logoInitial}</div>`; }
+      else { container.innerHTML = silhouette(avatarColor); }
+    };
+    renderLogo(logoArea); renderLogo(logoAreaWelcome);
+
     q('.suggestions').replaceChildren();
     for (const text of Array.isArray(config.suggestions) ? config.suggestions : []) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'suggestion'; b.textContent = text; b.onclick = () => send(text);
@@ -172,104 +216,36 @@
     const storageKey = 'aura-client-session-' + (config.businessName || 'default').replace(/\s+/g, '-').toLowerCase();
     config.sessionId = 'session-' + Math.random().toString(36).slice(2, 11);
     localStorage.setItem(storageKey, config.sessionId);
-    messages = [];
-    render();
+    messages = []; render();
   }
 
   function q(s) { return root.querySelector(s); }
-
-  function open() {
-    if (!root) return;
-    opened = true;
-    q('.panel').hidden = false;
-    q('.launcher').setAttribute('aria-expanded', 'true');
-    q('.launcher').setAttribute('aria-label', 'Close chat');
-    host.setAttribute('data-open', '');
-  }
-
-  function close() {
-    if (!root) return;
-    opened = false;
-    q('.panel').hidden = true;
-    q('.launcher').setAttribute('aria-expanded', 'false');
-    q('.launcher').setAttribute('aria-label', 'Open chat');
-    host.removeAttribute('data-open');
-    q('.launcher').focus();
-  }
-
+  function open() { if (!root) return; opened = true; q('.panel').hidden = false; q('.launcher').setAttribute('aria-expanded', 'true'); q('.launcher').setAttribute('aria-label', 'Close chat'); host.setAttribute('data-open', ''); }
+  function close() { if (!root) return; opened = false; q('.panel').hidden = true; q('.launcher').setAttribute('aria-expanded', 'false'); q('.launcher').setAttribute('aria-label', 'Open chat'); host.removeAttribute('data-open'); q('.launcher').focus(); }
   function toggle() { opened ? close() : open(); }
-
   function render() {
-    q('.welcome').hidden = messages.length > 0;
-    q('.messages').hidden = messages.length === 0;
-    q('.typing').hidden = !busy;
-    q('.send').disabled = busy;
-    q('.reset').disabled = busy;
-    const list = q('.messages');
-    list.replaceChildren();
+    q('.welcome').hidden = messages.length > 0; q('.messages').hidden = messages.length === 0; q('.typing').hidden = !busy; q('.send').disabled = busy; q('.reset').disabled = busy;
+    const list = q('.messages'); list.replaceChildren();
     for (const m of messages) {
-      const item = document.createElement('div');
-      item.className = 'message ' + m.role;
-      const label = document.createElement('div');
-      label.className = 'message-label';
-      label.textContent = m.role === 'user' ? 'You' : config.assistantName;
-      const body = document.createElement('div');
-      body.className = 'bubble';
-      body.textContent = m.text;
-      item.append(label, body);
-      list.append(item);
+      const item = document.createElement('div'); item.className = 'message ' + m.role;
+      const label = document.createElement('div'); label.className = 'message-label'; label.textContent = m.role === 'user' ? 'You' : config.assistantName;
+      const body = document.createElement('div'); body.className = 'bubble'; body.textContent = m.text;
+      item.append(label, body); list.append(item);
     }
-    const area = q('.body');
-    area.scrollTop = area.scrollHeight;
+    const area = q('.body'); area.scrollTop = area.scrollHeight;
   }
-
   async function send(value) {
-    const text = String(value || '').trim();
-    if (!text || busy) return;
-    if (!opened) open();
-    const currentRoot = root;
-    const currentConfig = config;
-    q('textarea').value = '';
-    messages.push({ role: 'user', text });
-    busy = true;
-    render();
+    const text = String(value || '').trim(); if (!text || busy) return; if (!opened) open();
+    const currentRoot = root, currentConfig = config; q('textarea').value = ''; messages.push({ role: 'user', text }); busy = true; render();
     let reply;
     try {
       if (currentConfig.webhookUrl) {
-        const res = await fetch(currentConfig.webhookUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: text, sessionId: currentConfig.sessionId })
-        });
+        const res = await fetch(currentConfig.webhookUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text, sessionId: currentConfig.sessionId }) });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        // Support multiple response formats: data.reply, data.output, data[0].output
-        if (typeof data.reply === 'string') {
-          reply = data.reply;
-        } else if (typeof data.output === 'string') {
-          reply = data.output;
-        } else if (Array.isArray(data) && data[0] && typeof data[0].output === 'string') {
-          reply = data[0].output;
-        } else {
-          reply = 'Unexpected response format from server.';
-          console.warn('Aura: Unexpected response structure:', data);
-        }
-      } else {
-        await new Promise(resolve => setTimeout(resolve, 650));
-        reply = 'Webhook URL not configured. Please set it in the widget initialization.';
-      }
-    } catch (e) {
-      reply = 'Sorry, there was a connection error. Please try again.';
-      console.error('Aura Error:', e);
-    } finally {
-      if (root === currentRoot) {
-        messages.push({ role: 'assistant', text: reply });
-        busy = false;
-        render();
-      }
-    }
+        reply = data.reply || data.output || (Array.isArray(data) && data[0]?.output) || 'Unexpected response format.';
+      } else { await new Promise(resolve => setTimeout(resolve, 650)); reply = 'Webhook URL not configured.'; }
+    } catch (e) { reply = 'Sorry, connection error.'; console.error('Aura Error:', e); } finally { if (root === currentRoot) { messages.push({ role: 'assistant', text: reply }); busy = false; render(); } }
   }
-
-  // Expose globally for browser access
   window.AuraWidget = { init, open, close, toggle, send, isOpen: () => opened };
 })();
