@@ -82,10 +82,12 @@
     .user .bubble { background: var(--bubble-user-background-color); color: var(--bubble-user-text-color); border: 0; border-radius: 15px 15px 4px 15px; }
     .typing { padding: 0 20px 12px; color: var(--muted-text-color); font-size: 12px }
     .composer { display: flex; gap: 9px; align-items: center; padding: 8px 12px; background: var(--input-background-color); border-top: 1px solid var(--border-color); }
-    textarea { resize: none; flex: 1; min-width: 0; min-height: 40px; border: 1px solid var(--border-color); border-radius: 20px; padding: 10px 14px; background: var(--input-background-color); color: var(--text-color); }
+    textarea { resize: none; flex: 1; min-width: 0; min-height: 48px; border: 1px solid var(--border-color); border-radius: 20px; padding: 10px 14px; background: var(--input-background-color); color: var(--text-color); }
     textarea:focus { border-color: var(--accent); outline: none; }
-    .send { width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--accent); color: white; display: grid; place-items: center }
+    .send { width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--accent); color: white; display: grid; place-items: center }
     .send:disabled, .reset:disabled { opacity: 0.5; cursor: wait }
+    .close { width: 44px; height: 44px; }
+    .reset { width: 44px; height: 44px; }
     .footer { text-align: center; font-size: 10px; color: var(--muted-text-color); padding: 8px 0; background: var(--background-color); }
     @media (max-width: 480px) { .launcher { right: 16px; bottom: 16px; width: 60px; height: 60px; } .panel { right: 12px; bottom: 88px; width: calc(100vw - 24px); max-width: none; height: min(620px, calc(100dvh - 108px)); } .welcome { padding: 18px 16px 12px; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
@@ -237,15 +239,37 @@
   async function send(value) {
     const text = String(value || '').trim(); if (!text || busy) return; if (!opened) open();
     const currentRoot = root, currentConfig = config; q('textarea').value = ''; messages.push({ role: 'user', text }); busy = true; render();
+
+    // AbortController for 30-second request timeout
+    let abortController = new AbortController();
+    const timeoutId = setTimeout(() => abortController.abort(), 30000);
+
     let reply;
     try {
       if (currentConfig.webhookUrl) {
-        const res = await fetch(currentConfig.webhookUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text, sessionId: currentConfig.sessionId }) });
+        const res = await fetch(currentConfig.webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text, sessionId: currentConfig.sessionId }),
+          signal: abortController.signal
+        });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         reply = data.reply || data.output || (Array.isArray(data) && data[0]?.output) || 'Unexpected response format.';
       } else { await new Promise(resolve => setTimeout(resolve, 650)); reply = 'Webhook URL not configured.'; }
-    } catch (e) { reply = 'Sorry, connection error.'; console.error('Aura Error:', e); } finally { if (root === currentRoot) { messages.push({ role: 'assistant', text: reply }); busy = false; render(); } }
+    } catch (e) {
+      if (e.name !== 'AbortError') {
+        reply = 'Sorry, connection error.';
+      } else {
+        reply = 'Sorry, the request timed out after 30 seconds. Please try again.';
+      }
+    } finally {
+      // Clean up timeout timer and abort controller
+      clearTimeout(timeoutId);
+      abortController.abort();
+      abortController = null;
+      if (root === currentRoot) { messages.push({ role: 'assistant', text: reply }); busy = false; render(); }
+    }
   }
   window.AuraWidget = { init, open, close, toggle, send, isOpen: () => opened };
 })();
