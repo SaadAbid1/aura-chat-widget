@@ -27,6 +27,32 @@
       box-shadow: var(--launcher-shadow);
     }
     .launcher:hover { transform: scale(1.07) }
+    /* AI Pill: dark horizontal launcher with accent, title + subtitle */
+    .launcher.ai-pill { display: flex; align-items: center; gap: 10px; width: auto; min-width: 130px; height: 48px; border-radius: 24px; background: #1a1a1a; border: none; padding: 0 12px; justify-content: flex-start; color: white; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+    .launcher.ai-pill .ai-pill { width: 24px; height: 24px; stroke: #fbbf24; stroke-width: 2.2; flex-shrink: 0; }
+    .launcher.ai-pill .ai-pill-label { font-size: 12px; line-height: 1.1; white-space: nowrap; }
+    .launcher.ai-pill .ai-pill-title { display: block; font-weight: 700; color: #fbbf24; }
+    .launcher.ai-pill .ai-pill-sub { display: block; font-size: 10px; color: rgba(255,255,255,0.7); }
+    .launcher.ai-pill:hover { transform: scale(1.03); background: #2a2a2a; }
+    @media (max-width: 480px) { .launcher.ai-pill { min-width: 100px; height: 44px; } }
+
+    /* Classic Chat: green circular speech-bubble button with optional welcome label */
+    .launcher.classic { width: 72px; height: 72px; border-radius: 50%; background: var(--launcher-color); border: none; padding: 0; display: grid; place-items: center; color: white; box-shadow: var(--launcher-shadow); }
+    .launcher.classic .launcher-art svg { width: 26px; height: 26px; stroke-width: 2.5; stroke: white; flex-shrink: 0; }
+    .launcher.classic .classic-label { position: absolute; top: -24px; left: 50%; transform: translateX(-50%); font-size: 11px; background: #166534; color: white; padding: 3px 8px; border-radius: 10px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .18s; }
+    .launcher.classic:hover .classic-label { opacity: 1; }
+    .launcher.classic:hover { transform: scale(1.05) }
+
+    /* Robot launcher: face accent + accent badges */
+    .launcher.robot { width: 72px; height: 72px; border-radius: 50%; border: 3px solid var(--launcher-color); background: white; padding: 0; color: var(--ink); }
+    .launcher.robot .launcher-art svg { width: 24px; height: 24px; stroke-width: 2.2; stroke: currentColor; }
+    .launcher.robot::before { content: ""; position: absolute; top: 6px; left: 6px; width: 12px; height: 12px; border-radius: 50%; background: #ff4d4f; box-shadow: 24px 0 0 #ff4d4f; }
+    .launcher.robot::after { content: ""; position: absolute; bottom: 8px; left: 50%; width: 4px; height: 14px; transform: translateX(-50%); background: var(--launcher-color); border-radius: 2px; box-shadow: 8px 0 0 var(--launcher-color), -8px 0 0 var(--launcher-color); }
+    /* Minimal launcher: circle dot + outline ring */
+    .launcher.minimal { width: 72px; height: 72px; border-radius: 50%; border: 2px solid var(--launcher-color); background: transparent; padding: 0; color: var(--launcher-color); }
+    .launcher.minimal .launcher-art svg { width: 20px; height: 20px; stroke-width: 2.5; stroke: currentColor; }
+    @media (max-width: 480px) { .launcher.classic { width: 60px; height: 60px; } .launcher.robot { width: 60px; height: 60px; border-width: 2px; } .launcher.minimal { width: 60px; height: 60px; border-width: 2px; } }
+    .launcher-art { display: inline-flex; align-items: center; justify-content: center; }
     .launcher-icon { display: none; color: white; position: absolute; inset: 0; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--launcher-color), var(--launcher-gradient-color)); border-radius: 50%; }
     :host([data-open]) .launcher-icon { display: flex }
     .orb-art { display: block; position: relative; width: 100%; height: 100%; border-radius: 50%; isolation: isolate;
@@ -120,10 +146,28 @@
     panelRadius: '24px',
     panelShadow: '0 24px 70px rgba(36, 16, 70, 0.22), 0 4px 16px rgba(36, 16, 70, 0.18)',
     launcherBorderColor: 'transparent',
-    launcherShadow: '0 8px 24px rgba(109, 40, 217, 0.3)'
+    launcherShadow: '0 8px 24px rgba(109, 40, 217, 0.3)',
+    launcherDesign: 'orb'
   };
   const orb = `<span class="orb-art" aria-hidden="true"><span class="orb-core"></span></span>`;
   const silhouette = (color) => `<svg viewBox="0 0 24 24" fill="${color}" width="24" height="24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>`;
+  const designIcons = {
+    classic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7a5 5 0 0 0-5 5v2h10V12a5 5 0 0 0-5-5z"/><path d="M19 21a2 2 0 0 1-2-2v-6a2 2 0 0 1-2-2H5a2 2 0 0 1-2 2v6a2 2 0 0 1-2 2v2a2 2 0 0 1 2 2h12a2 2 0 0 1 2-2z"/><path d="M12 17h4"/></svg>`,
+    robot: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><circle cx="9" cy="9.5" r="1"/><circle cx="15" cy="9.5" r="1"/><line x1="9.5" y1="2" x2="9.5" y2="6"/><line x1="14.5" y1="2" x2="14.5" y2="6"/></svg>`,
+    minimal: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/></svg>`,
+    aiPill: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8l4 4m-4-4-4 4"/><rect x="3" y="13" width="18" height="6" rx="3"/></svg>`
+  };
+  const validLauncherDesigns = ['orb', 'ai-pill', 'classic', 'robot', 'minimal'];
+  const normalizeLauncherDesign = (design) => validLauncherDesigns.includes(String(design || '').toLowerCase()) ? String(design).toLowerCase() : defaults.launcherDesign;
+  const launcherArt = (design) => {
+    switch (design) {
+      case 'ai-pill': return `<span class="launcher-art ai-pill">${designIcons.aiPill}</span><span class="ai-pill-label"><span class="ai-pill-title">Aura</span><span class="ai-pill-sub">Ask anything</span></span>`;
+      case 'classic': return `<span class="launcher-art classic">${designIcons.classic}</span><span class="classic-label">Welcome</span>`;
+      case 'robot':   return `<span class="launcher-art">${designIcons.robot}</span>`;
+      case 'minimal': return `<span class="launcher-art">${designIcons.minimal}</span>`;
+      default:        return orb;
+    }
+  };
   const icon = (name) => {
     const paths = {
       close: '<path d="m6 6 12 12M18 6 6 18"/>',
@@ -168,10 +212,11 @@
       if (key === 'panelShadow') host.style.setProperty('--panel-shadow', value ?? defaults.panelShadow);
       if (key === 'launcherBorderColor') host.style.setProperty('--launcher-border-color', value ?? defaults.launcherBorderColor);
       if (key === 'launcherShadow') host.style.setProperty('--launcher-shadow', value ?? defaults.launcherShadow);
+      if (key === 'launcherDesign') config.launcherDesign = normalizeLauncherDesign(value);
     });
     host.style.setProperty('--accent-accessible', '#a78bfa');
     root.innerHTML = `<style>${styles}</style>
-      <button class="launcher" aria-label="Open chat" aria-expanded="false">${orb}<span class="launcher-icon">${icon('close')}</span></button>
+      <button class="launcher ${config.launcherDesign}" aria-label="Open chat" aria-expanded="false">${launcherArt(config.launcherDesign)}<span class="launcher-icon">${icon('close')}</span></button>
       <section class="panel" aria-label="Assistant chat" hidden>
         <header class="header"><div class="identity"><div class="logo-area"></div><div><strong class="name"></strong><div class="status"><i></i> Online</div></div></div>
         <div class="actions"><button class="reset" aria-label="New conversation" title="New conversation">${icon('reset')}</button><button class="close" aria-label="Close chat">${icon('close')}</button></div></header>

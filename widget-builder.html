@@ -188,6 +188,33 @@
     }
     .radio-option input { margin: 0; cursor: pointer; }
 
+    .launcher-design-option {
+      flex-direction: column; align-items: center; gap: 4px; width: 80px;
+    }
+    .launcher-design-option .launcher-design-preview {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--border-default, #cbd5e1);
+      margin-bottom: 4px;
+    }
+    .launcher-design-option .launcher-design-preview.orb { background: #f5d9ff; }
+    .launcher-design-option .launcher-design-preview.classic { background: #eef2ff; }
+    .launcher-design-option .launcher-design-preview.robot { background: #f0fdf4; }
+    .launcher-design-option .launcher-design-preview.minimal { background: #fafafa; }
+    .launcher-design-option input:checked + .launcher-design-preview,
+    .launcher-design-option input:checked ~ .launcher-design-preview { border-color: var(--accent, #8b5cf6); }
+
+    .launcher-design-preview.ai-pill {
+      background: #1a1a1a; width: auto; height: 40px; border-radius: 20px; display: flex;
+      align-items: center; gap: 8px; padding: 0 10px; border: none;
+    }
+    .launcher-design-preview.ai-pill .ai-pill-title { font-weight: 700; font-size: 12px; color: #fbbf24; }
+    .launcher-design-preview.ai-pill .ai-pill-sub { font-size: 9px; color: rgba(255,255,255,0.7); }
+
+    .launcher-design-preview.classic {
+      width: 44px; height: 44px; border-radius: 50%; background: #16a34a; border: none;
+      display: flex; align-items: center; justify-content: center;
+    }
+
     /* ============ COLOR PICKERS ============ */
     .color-grid {
       display: grid; grid-template-columns: 1fr;
@@ -551,6 +578,44 @@
           <label for="launcherShadow">Launcher Shadow</label>
           <input type="text" id="launcherShadow" class="input-base" value="0 8px 24px #6d28d950" placeholder="CSS shadow values">
         </div>
+      </div>
+
+      <!-- Launcher Design Section -->
+      <div class="config-card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2"/></svg>
+          Launcher Design
+        </div>
+        <div class="section-divider"></div>
+
+        <div class="radio-group" style="display:flex; gap:10px; flex-wrap:wrap;">
+          <label class="radio-option launcher-design-option">
+            <input type="radio" name="launcherDesign" value="orb" checked>
+            <div class="launcher-design-preview orb"><span class="orb-art" aria-hidden="true"><span class="orb-core"></span></span></div>
+            <span>Orb</span>
+          </label>
+          <label class="radio-option launcher-design-option">
+            <input type="radio" name="launcherDesign" value="ai-pill">
+            <div class="launcher-design-preview ai-pill"><div class="ai-pill-icon" style="width:20px;height:20px;stroke:#fbbf24;stroke-width:2.2;display:block;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8l4 4m-4-4-4 4"/><rect x="3" y="13" width="18" height="6" rx="3"/></svg></div><div class="ai-pill-label"><span class="ai-pill-title">Aura</span><span class="ai-pill-sub">Ask anything</span></div></div>
+            <span>AI Pill</span>
+          </label>
+          <label class="radio-option launcher-design-option">
+            <input type="radio" name="launcherDesign" value="classic">
+            <div class="launcher-design-preview classic" style="background:#16a34a;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="26" height="26"><path d="M12 7a5 5 0 0 0-5 5v2h10V12a5 5 0 0 0-5-5z"/><path d="M19 21a2 2 0 0 1-2-2v-6a2 2 0 0 1-2-2H5a2 2 0 0 1-2 2v6a2 2 0 0 1-2 2v2a2 2 0 0 1 2 2h12a2 2 0 0 1 2-2z"/><path d="M12 17h4"/></svg></div>
+            <span>Classic Chat</span>
+          </label>
+          <label class="radio-option launcher-design-option">
+            <input type="radio" name="launcherDesign" value="robot">
+            <div class="launcher-design-preview robot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><circle cx="9" cy="9.5" r="1"/><circle cx="15" cy="9.5" r="1"/><line x1="9.5" y1="2" x2="9.5" y2="6"/><line x1="14.5" y1="2" x2="14.5" y2="6"/></svg></div>
+            <span>Robot</span>
+          </label>
+          <label class="radio-option launcher-design-option">
+            <input type="radio" name="launcherDesign" value="minimal">
+            <div class="launcher-design-preview minimal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/></svg></div>
+            <span>Minimal</span>
+          </label>
+        </div>
+        <p class="label-hint">Choose the widget launcher style. Defaults to Orb when missing or invalid.</p>
       </div>
 
       <!-- Color Theme Section -->

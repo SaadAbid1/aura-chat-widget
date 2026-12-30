@@ -20,7 +20,8 @@ const fields = {
   panelRadius: document.getElementById('panelRadius'),
   panelShadow: document.getElementById('panelShadow'),
   launcherBorderColor: document.getElementById('launcherBorderColor'),
-  launcherShadow: document.getElementById('launcherShadow')
+  launcherShadow: document.getElementById('launcherShadow'),
+  launcherDesign: document.getElementsByName('launcherDesign')
 };
 
 const colorVals = {
@@ -69,8 +70,14 @@ function getConfig() {
     panelRadius: fields.panelRadius.value,
     panelShadow: fields.panelShadow.value,
     launcherBorderColor: fields.launcherBorderColor.value,
-    launcherShadow: fields.launcherShadow.value
+    launcherShadow: fields.launcherShadow.value,
+    launcherDesign: selectedLauncherDesign()
   };
+}
+
+function selectedLauncherDesign() {
+  for (const r of fields.launcherDesign) if (r.checked) return r.value;
+  return 'orb';
 }
 
 function escapeHtmlForScript(value) {
@@ -113,7 +120,8 @@ function updateSnippet(cfg) {
     panelRadius: '${safe('panelRadius')}',
     panelShadow: '${safe('panelShadow')}',
     launcherBorderColor: '${safe('launcherBorderColor')}',
-    launcherShadow: '${safe('launcherShadow')}'
+    launcherShadow: '${safe('launcherShadow')}',
+    launcherDesign: '${safe('launcherDesign')}'
   });
 <\/script>`;
 
@@ -152,13 +160,14 @@ function refreshWidget() {
 
 // Attach real-time input listeners
 Object.values(fields).forEach(el => {
-  if (el) {
+  if (el && typeof el.addEventListener === 'function') {
     el.addEventListener('input', refreshWidget);
     el.addEventListener('change', refreshWidget);
   }
 });
 
 document.getElementsByName('avatarStyle').forEach(r => r.addEventListener('change', refreshWidget));
+fields.launcherDesign.forEach(r => r.addEventListener('change', refreshWidget));
 
 // Color picker wrapper focus management
 document.querySelectorAll('.color-picker-wrapper').forEach(wrapper => {
